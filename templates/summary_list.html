@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="display:flex;align-items:center;gap:12px">
+  Daily Summaries
+  <a class="btn" href="{{ url_for('summaries_pdf') }}">Download PDF</a>
+  <a class="btn" href="{{ url_for('api_summaries') }}">JSON</a>
+</h1>
+
+{% if rows and rows|length %}
+<table class="table slide-in">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Total Orders</th>
+      <th>Total Revenue ($)</th>
+      <th>Most Popular Pizza</th>
+      <th>Total Driver Commission ($)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r[0] }}</td>
+        <td>{{ r[1] }}</td>
+        <td>{{ '%.2f'|format(r[2]) }}</td>
+        <td>{{ r[3] }}</td>
+        <td>{{ '%.2f'|format(r[4]) }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <div class="empty">
+    <p>No summary rows yet. Try <a href="{{ url_for('run_aggregate') }}">Run Aggregate</a>.</p>
+  </div>
+{% endif %}
+{% endblock %}

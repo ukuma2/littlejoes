@@ -1,0 +1,5 @@
+id,name,suburbs,commission_rate,active
+drv_001,Alex R.,Springfield|Riverton,0.10,true
+drv_002,Bianca S.,Meadowbank|Seabreeze,0.12,true
+drv_003,Charlie K.,Springfield|Meadowbank,0.11,true
+drv_004,Dylan P.,Riverton|Seabreeze,0.10,true

@@ -1,0 +1,14 @@
+sku,name,category,price_dollars,is_active
+P_MARG,Margherita,pizza,12.00,true
+P_PEPP,Pepperoni,pizza,14.00,true
+P_VEGG,Vegetarian,pizza,15.00,true
+P_BBQ,BBQ Chicken,pizza,16.50,true
+P_MEAT,Meat Lovers,pizza,17.00,true
+P_HAWA,Hawaiian,pizza,14.50,true
+P_SUPR,The Supreme,pizza,18.50,true
+P_FETA,Spinach & Feta,pizza,16.00,true
+D_GARLIC,Garlic Bread,side,4.50,true
+D_WINGS,Chicken Wings (6),side,7.50,true
+D_SALAD,House Salad,side,6.00,true
+D_SODA,Soft Drink 1.25L,drink,3.50,true
+D_WATER,Bottled Water,drink,2.50,true

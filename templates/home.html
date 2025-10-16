@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero card fade-in">
+  <div>
+    <h1>Little Joe's Order Hub</h1>
+    <p class="hero-lead">
+      Capture customer orders in MongoDB, generate printable dockets for the kitchen and drivers,
+      and roll up daily performance into Azure SQL with a single click.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="{{ url_for('order_new') }}">Start New Order</a>
+      <a class="btn" href="{{ url_for('summary_list') }}">View Daily Summaries</a>
+      <a class="btn" href="{{ url_for('run_aggregate') }}">Refresh Aggregates</a>
+    </div>
+  </div>
+</section>
+
+<section class="grid stats-grid slide-in">
+  <div class="stat card">
+    <h2>{{ stats.orders }}</h2>
+    <p>Total Orders in MongoDB</p>
+  </div>
+  <div class="stat card">
+    <h2>{{ stats.customers }}</h2>
+    <p>Customers Managed</p>
+  </div>
+  <div class="stat card">
+    <h2>{{ stats.active_menu }}</h2>
+    <p>Active Menu Items</p>
+  </div>
+</section>
+
+<section class="split">
+  <div class="card slide-in">
+    <h2>Workflow Highlights</h2>
+    <ul class="list checklist">
+      <li>Interactive order entry with SKU shortcuts</li>
+      <li>Kitchen &amp; driver dockets stored separately for auditing</li>
+      <li>JSON &amp; PDF exports of Azure SQL summaries</li>
+      <li>Automated aggregation pipeline from Mongo &rarr; SQL</li>
+    </ul>
+  </div>
+
+  <div class="card slide-in">
+    <h2>Recent Orders</h2>
+    {% if recent_orders %}
+      <table class="table narrow">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Total ($)</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in recent_orders %}
+            <tr>
+              <td><a href="{{ url_for('order_show', order_id=o.id) }}">{{ o.id }}</a></td>
+              <td>{{ o.customer_name }}</td>
+              <td>{{ '%.2f'|format(o.total_dollars) }}</td>
+              <td>{{ o.order_date }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No orders yet &mdash; create your first one!</p>
+    {% endif %}
+  </div>
+
+
+<div class="card video-card slide-in">
+  <h2>Little Joe's Pizzeria Promo</h2>
+  <video
+    id="promoVideo"
+    autoplay
+    loop
+    muted
+    playsinline
+    preload="metadata"
+    poster="{{ url_for('static', filename='images/promo_poster.jpg') }}"
+    onerror="document.getElementById('promoFallback').classList.remove('hidden'); this.classList.add('hidden');"
+  >
+    <source src="{{ url_for('static', filename='intro.mp4') }}" type="video/mp4">
+  </video>
+
+  <div id="promoFallback" class="video-placeholder hidden">
+    <code>static/intro.mp4</code>
+    <code>.</code>.
+  </div>
+
+  <p class="video-note text-lg font-semibold text-center italic mt-3">
+    Where Every Slice Tells a Story <br>Taste Tradition, Served Modern.
+  </p>
+</div>
+</section>
+
+{% if latest_summary %}
+  <section class="card slide-in">
+    <h2>Latest Daily Summary ({{ latest_summary.date }})</h2>
+    <div class="summary-grid">
+      <div>
+        <span class="summary-label">Orders</span>
+        <span class="summary-value">{{ latest_summary.total_orders }}</span>
+      </div>
+      <div>
+        <span class="summary-label">Revenue</span>
+        <span class="summary-value">${{ '%.2f'|format(latest_summary.total_revenue) }}</span>
+      </div>
+      <div>
+        <span class="summary-label">Popular Pizza</span>
+        <span class="summary-value">{{ latest_summary.most_popular_pizza }}</span>
+      </div>
+      <div>
+        <span class="summary-label">Driver Commission</span>
+        <span class="summary-value">${{ '%.2f'|format(latest_summary.total_driver_commission) }}</span>
+      </div>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

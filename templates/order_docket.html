@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+{% set status = (docket.payload.notes.status if docket.payload.notes is defined else docket.payload.status) or '&mdash;' %}
+{% set payment_method = (docket.payload.notes.payment_method if docket.payload.notes is defined else docket.payload.payment_method) or '&mdash;' %}
+
+<div class="docket-page">
+  <header class="docket-header">
+    <div>
+      <p class="badge">{{ doc_type.title() }} Docket</p>
+      <h1 class="docket-title">Order {{ docket.order_id }}</h1>
+      <p class="docket-sub">Created {{ docket.created_at.strftime("%Y-%m-%d %H:%M") }}</p>
+    </div>
+    <div>
+      <div class="badge">Status &middot; {{ status }}</div>
+      <div class="badge" style="margin-top:8px;">Date &middot; {{ docket.payload.order_date }}</div>
+    </div>
+  </header>
+
+  <section class="docket-grid">
+    <article class="docket-card">
+      <h3>Customer</h3>
+      <p>
+        {{ docket.payload.customer.name }}<br>
+        {{ docket.payload.customer.address }}<br>
+        {{ docket.payload.customer.phone }}
+      </p>
+    </article>
+
+    <article class="docket-card">
+      <h3>Order Meta</h3>
+      <p>
+        Date: {{ docket.payload.order_date }}<br>
+        Created: {{ docket.created_at.strftime("%Y-%m-%d %H:%M") }}<br>
+        Status: {{ status }}<br>
+        Payment: {{ payment_method }}
+      </p>
+    </article>
+
+    {% if doc_type == "driver" %}
+      <article class="docket-card">
+        <h3>Driver</h3>
+        <p>
+          {{ docket.payload.driver.name }}<br>
+          Commission: {{ '%.0f'|format(docket.payload.driver.commission_rate * 100) }}%
+        </p>
+      </article>
+
+      <article class="docket-card">
+        <h3>Totals</h3>
+        <p>
+          Subtotal: ${{ '%.2f'|format(docket.payload.financials.subtotal) }}<br>
+          Delivery fee: ${{ '%.2f'|format(docket.payload.financials.delivery_fee) }}<br>
+          <strong>Total: ${{ '%.2f'|format(docket.payload.financials.total) }}</strong>
+        </p>
+      </article>
+    {% else %}
+      <article class="docket-card" style="grid-column:1/-1;">
+        <h3>Items</h3>
+        {% set item_rows = docket.payload.get('items', []) %}
+        <table class="table docket-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Unit</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in item_rows %}
+              <tr>
+                <td>{{ item.name }} ({{ item.sku }})</td>
+                <td>{{ item.qty|round(0, 'floor') if item.qty % 1 == 0 else item.qty }}</td>
+                <td>${{ '%.2f'|format(item.unit_price) }}</td>
+                <td>${{ '%.2f'|format(item.line_total) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </article>
+    {% endif %}
+  </section>
+
+  <div class="docket-footer actions end">
+    <button class="btn primary" onclick="window.print()">Print</button>
+    <a class="btn secondary" href="{{ url_for('order_show', order_id=docket.order_id) }}">Back to Order</a>
+  </div>
+</div>
+{% endblock %}

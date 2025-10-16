@@ -1,0 +1,20 @@
+# Virtual environments
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local environment secrets
+.env
+
+# IDE/workspace noise
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Media binaries generated locally
+*.log

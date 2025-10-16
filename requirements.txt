@@ -1,0 +1,17 @@
+# Web app
+Flask==3.0.0
+
+# MongoDB (Cosmos DB Mongo API)
+pymongo==4.8.0
+dnspython==2.6.1   
+# Azure SQL (via ODBC)
+pyodbc==5.1.0      
+
+# Config loader
+python-dotenv==1.0.1
+
+# PDF generation
+reportlab==4.2.2
+
+# Production server (Docker/App Service)
+gunicorn==21.2.0

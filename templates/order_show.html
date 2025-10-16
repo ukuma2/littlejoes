@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="order-header">
+  <div>
+    <h1>Order {{ order.id }}</h1>
+    <p class="page-lead">
+      Placed {{ order.order_date }} &middot; {{ order.status }} / {{ order.payment_method }}
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="{{ url_for('summary_list') }}">Back to summaries</a>
+    <a class="btn" href="{{ url_for('order_docket', order_id=order.id, doc_type='kitchen') }}">Kitchen docket</a>
+    <a class="btn" href="{{ url_for('order_docket', order_id=order.id, doc_type='driver') }}">Driver docket</a>
+  </div>
+</div>
+
+<section class="order-meta-grid">
+  <article class="order-card">
+    <h3>Customer</h3>
+    <p>
+      <strong>{{ order.customer_name }}</strong><br>
+      {{ order.customer_address }}<br>
+      {{ order.customer_phone }}
+    </p>
+  </article>
+  <article class="order-card">
+    <h3>Driver</h3>
+    <p>
+      {{ order.driver_name }}<br>
+      Commission: {{ '%.0f'|format(order.commission_rate * 100) }}%
+    </p>
+  </article>
+  <article class="order-card">
+    <h3>Totals</h3>
+    <p>
+      Subtotal: {{ '%.2f'|format(order.subtotal_dollars) }}<br>
+      Delivery: {{ '%.2f'|format(order.delivery_fee_dollars) }}<br>
+      <strong>Total: {{ '%.2f'|format(order.total_dollars) }}</strong>
+    </p>
+  </article>
+</section>
+
+<section class="card" style="margin-top:24px;">
+  <h3>Items</h3>
+  {% if order.line_items %}
+    <table class="table narrow">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Unit</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.line_items %}
+          <tr>
+            <td>{{ item.name }} ({{ item.sku }})</td>
+            <td>{{ item.qty|round(0, 'floor') if item.qty % 1 == 0 else item.qty }}</td>
+            <td>{{ '%.2f'|format(item.unit_price) }}</td>
+            <td>{{ '%.2f'|format(item.line_total) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <ul class="list">
+      {% for tok in order.items %}
+        <li>{{ tok }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+{% endblock %}

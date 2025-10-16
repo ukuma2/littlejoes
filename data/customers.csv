@@ -1,0 +1,21 @@
+id,name,phone,street,suburb,postcode
+cus_001,Sofia Turner,0411 111 111,12 Oak St,Springfield,4000
+cus_002,Liam Patel,0411 222 222,8 River Rd,Riverton,4001
+cus_003,Ava Chen,0411 333 333,77 King St,Meadowbank,4002
+cus_004,Noah Smith,0411 444 444,5 Coastal Ave,Seabreeze,4003
+cus_005,Mia Johnson,0411 555 555,19 Hillview Dr,Springfield,4000
+cus_006,Ethan Brown,0411 666 666,42 Bay Rd,Seabreeze,4003
+cus_007,Oliver Davis,0411 777 777,3 Park Ln,Riverton,4001
+cus_008,Isla Wilson,0411 888 888,90 Lakeside Dr,Meadowbank,4002
+cus_009,Amelia Wright,0411 999 999,25 Elm St,Springfield,4000
+cus_010,James Lee,0422 000 001,11 Brook Ct,Riverton,4001
+cus_011,Henry Nguyen,0422 000 002,6 Cedar Ave,Seabreeze,4003
+cus_012,Grace Hall,0422 000 003,105 Sunrise Rd,Meadowbank,4002
+cus_013,Charlotte Kim,0422 000 004,2 Anchor St,Seabreeze,4003
+cus_014,Mason Clark,0422 000 005,54 Ridgeview Rd,Springfield,4000
+cus_015,Harper Lewis,0422 000 006,18 Maple Way,Riverton,4001
+cus_016,Leo Adams,0422 000 007,73 Mill St,Meadowbank,4002
+cus_017,Aria Thompson,0422 000 008,9 Coral Pl,Seabreeze,4003
+cus_018,Lucas Martin,0422 000 009,61 Pine St,Springfield,4000
+cus_019,Ella Baker,0422 000 010,31 Grove Rd,Riverton,4001
+cus_020,Jack Robinson,0422 000 011,4 Meadow Ct,Meadowbank,4002

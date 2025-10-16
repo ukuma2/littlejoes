@@ -1,0 +1,11 @@
+id,order_date,created_at,customer_id,customer_name,customer_phone,customer_address,customer_suburb,items,subtotal_dollars,delivery_fee_dollars,total_dollars,driver_id,driver_name,commission_rate,status,payment_method
+ord_demo_001,2025-10-14,2025-10-14T10:02:00Z,cus_001,Sofia Turner,0411 111 111,"12 Oak St, Springfield 4000",Springfield,"P_MARG:2|P_PEPP:1",38.00,3.50,41.50,drv_001,Alex R.,0.10,PLACED,card
+ord_demo_002,2025-10-14,2025-10-14T10:15:00Z,cus_003,Ava Chen,0411 333 333,"77 King St, Meadowbank 4002",Meadowbank,"P_VEGG:1|D_GARLIC:1|D_SODA:1",21.00,3.50,24.50,drv_002,Bianca S.,0.12,PLACED,cash
+ord_demo_003,2025-10-14,2025-10-14T11:05:00Z,cus_007,Oliver Davis,0411 777 777,"3 Park Ln, Riverton 4001",Riverton,"P_MEAT:1|P_HAWA:1",31.50,3.50,35.00,drv_004,Dylan P.,0.10,PLACED,card
+ord_demo_004,2025-10-14,2025-10-14T11:20:00Z,cus_009,Amelia Wright,0411 999 999,"25 Elm St, Springfield 4000",Springfield,"P_SUPR:1|D_WATER:2",23.50,0.00,23.50,drv_001,Alex R.,0.10,PLACED,card
+ord_demo_005,2025-10-14,2025-10-14T12:10:00Z,cus_012,Grace Hall,0422 000 003,"105 Sunrise Rd, Meadowbank 4002",Meadowbank,"P_BBQ:1|D_SALAD:1",22.50,3.50,26.00,drv_002,Bianca S.,0.12,PLACED,card
+ord_demo_006,2025-10-14,2025-10-14T12:30:00Z,cus_014,Mason Clark,0422 000 005,"54 Ridgeview Rd, Springfield 4000",Springfield,"P_FETA:1|P_MARG:1|D_SODA:1",31.50,0.00,31.50,drv_003,Charlie K.,0.11,PLACED,cash
+ord_demo_007,2025-10-14,2025-10-14T13:05:00Z,cus_016,Leo Adams,0422 000 007,"73 Mill St, Meadowbank 4002",Meadowbank,"P_MEAT:1|D_WINGS:1",24.50,3.50,28.00,drv_002,Bianca S.,0.12,PLACED,card
+ord_demo_008,2025-10-14,2025-10-14T13:40:00Z,cus_017,Aria Thompson,0422 000 008,"9 Coral Pl, Seabreeze 4003",Seabreeze,"P_HAWA:2|D_GARLIC:1",33.50,3.50,37.00,drv_004,Dylan P.,0.10,PLACED,card
+ord_demo_009,2025-10-14,2025-10-14T14:05:00Z,cus_019,Ella Baker,0422 000 010,"31 Grove Rd, Riverton 4001",Riverton,"P_SUPR:1|P_PEPP:1|D_WATER:1",36.00,0.00,36.00,drv_004,Dylan P.,0.10,PLACED,card
+ord_demo_010,2025-10-14,2025-10-14T14:25:00Z,cus_020,Jack Robinson,0422 000 011,"4 Meadow Ct, Meadowbank 4002",Meadowbank,"P_VEGG:2|D_SALAD:1|D_SODA:1",40.00,0.00,40.00,drv_002,Bianca S.,0.12,PLACED,card

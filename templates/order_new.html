@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Capture Order</h1>
+<p class="page-lead">Select a customer, build their pizza docket, and watch totals update instantly.</p>
+
+<form method="post" class="layout-two">
+  <section class="card form-card">
+    <header>
+      <h2>Customer</h2>
+      <button type="button" class="btn ghost" id="toggleNewCustomer">
+        <span data-toggle-text>Add New Customer</span>
+      </button>
+    </header>
+
+    <div class="field">
+      <label for="customerSelect">Existing customer</label>
+      <select id="customerSelect" name="customer_id">
+        <option value="">Select existing customer...</option>
+        {% for c in customers %}
+          <option value="{{ c.id }}"
+                  data-name="{{ c.name }}"
+                  data-phone="{{ c.phone }}"
+                  data-street="{{ c.street|default('', true) }}"
+                  data-suburb="{{ c.suburb|default('', true) }}"
+                  data-postcode="{{ c.postcode|default('', true) }}">
+            {{ c.name }} &middot; {{ c.suburb }}
+          </option>
+        {% endfor %}
+      </select>
+      <small>Pick from the contact list or switch to "Add New Customer".</small>
+    </div>
+
+    <div class="panel hidden" data-new-customer>
+      <div class="field">
+        <label for="customerName">Customer name</label>
+        <input id="customerName" name="customer_name" placeholder="Full name">
+      </div>
+      <div class="field">
+        <label for="customerPhone">Phone</label>
+        <input id="customerPhone" name="phone" placeholder="04xx xxx xxx">
+      </div>
+      <div class="field">
+        <label for="customerAddress">Street address</label>
+        <input id="customerAddress" name="address" placeholder="12 Oak St">
+      </div>
+      <div class="field">
+        <label for="customerSuburbNew">Suburb</label>
+        <input id="customerSuburbNew" name="suburb" placeholder="Springfield">
+      </div>
+    </div>
+
+    <input type="hidden" name="customer_suburb" id="customerSuburbField">
+
+    <div class="field">
+      <label for="statusSelect">Status</label>
+      <select id="statusSelect" name="status">
+        <option value="PLACED" selected>PLACED</option>
+        <option value="PAID">PAID</option>
+        <option value="CANCELLED">CANCELLED</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="paymentSelect">Payment method</label>
+      <select id="paymentSelect" name="payment_method">
+        <option value="card" selected>Card</option>
+        <option value="cash">Cash</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="itemsField">Items (token view)</label>
+      <div class="raw-input">
+        <input id="itemsField" name="items" placeholder="P_MARG:2|P_PEP:1" required>
+        <button type="button" class="btn secondary" data-clear-manual>Clear</button>
+      </div>
+      <small>Edit manually or use the order builder chips.</small>
+    </div>
+
+    <div class="menu-pills" id="menuPills">
+      {% for m in menu %}
+        <button type="button" class="pill"
+                data-sku="{{ m.sku }}"
+                data-price="{{ '%.2f'|format(m.price_dollars) }}"
+                data-name="{{ m.name }}">
+          {{ m.name }} &middot; ${{ '%.2f'|format(m.price_dollars) }}
+        </button>
+      {% endfor %}
+    </div>
+
+    <div class="actions">
+      <button class="btn secondary" type="button" data-clear-order>Reset Order</button>
+      <button class="btn primary" type="submit">Create Order</button>
+    </div>
+  </section>
+
+  <section class="card order-builder">
+    <h2>Order Builder</h2>
+    <p>Tap menu chips to add items. Use the controls below to adjust quantities in real time.</p>
+
+    <div class="summary-empty" data-summary-empty>
+      Start building your order to preview kitchen and driver totals.
+    </div>
+
+    <table class="table hidden" data-summary-table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Unit</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody data-summary-body></tbody>
+    </table>
+
+    <div class="summary-totals">
+      <div>Subtotal <span data-subtotal>$0.00</span></div>
+      <div>Delivery <span data-delivery>$0.00</span></div>
+      <div class="grand">Total <span data-grand>$0.00</span></div>
+    </div>
+
+    <div class="info-card">
+      <strong>Customer snapshot</strong>
+      <div id="customerSnapshot" class="video-note">
+        Select or add a customer to view address and delivery zone.
+      </div>
+    </div>
+
+    <div class="info-card">
+      <strong>Tips</strong>
+      <ul class="list checklist">
+        <li>Shift + click an item chip to add 5 at once.</li>
+        <li>Hold Alt while clicking minus to remove all of that item.</li>
+        <li>Delivery fee is applied automatically when a suburb is present.</li>
+      </ul>
+    </div>
+  </section>
+</form>
+
+<script>
+  (function(){
+    const menuData = {{ menu|tojson }};
+    const menuMap = new Map(menuData.map(item => [item.sku, item]));
+    const customersData = {{ customers|tojson }};
+    const customerMap = new Map(customersData.map(c => [String(c.id), c]));
+    const customerSelect = document.getElementById("customerSelect");
+    const toggleNewBtn = document.getElementById("toggleNewCustomer");
+    const newCustomerPanel = document.querySelector("[data-new-customer]");
+    const customerSnapshot = document.getElementById("customerSnapshot");
+    const customerSuburbField = document.getElementById("customerSuburbField");
+    const newSuburbInput = document.getElementById("customerSuburbNew");
+    const nameInput = document.getElementById("customerName");
+    const phoneInput = document.getElementById("customerPhone");
+    const addressInput = document.getElementById("customerAddress");
+    const itemsField = document.getElementById("itemsField");
+    const menuPills = document.getElementById("menuPills");
+    const summaryEmpty = document.querySelector("[data-summary-empty]");
+    const summaryTable = document.querySelector("[data-summary-table]");
+    const summaryBody = document.querySelector("[data-summary-body]");
+    const subtotalEl = document.querySelector("[data-subtotal]");
+    const deliveryEl = document.querySelector("[data-delivery]");
+    const grandEl = document.querySelector("[data-grand]");
+    const clearOrderBtn = document.querySelector("[data-clear-order]");
+    const clearManualBtn = document.querySelector("[data-clear-manual]");
+    const STATE = new Map();
+
+    function parseTokens(value){
+      const map = new Map();
+      (value || "").split("|").map(t => t.trim()).filter(Boolean).forEach(token => {
+        const [sku, qtyStr] = token.split(":");
+        const skuUpper = sku.trim().toUpperCase();
+        if(!menuMap.has(skuUpper)) return;
+        const qty = Math.max(0, parseFloat(qtyStr || "1"));
+        if(qty > 0){
+          map.set(skuUpper, (map.get(skuUpper) || 0) + qty);
+        }
+      });
+      return map;
+    }
+
+    function tokensFromState(){
+      const parts = [];
+      STATE.forEach((qty, sku) => {
+        if(qty > 0){
+          const rounded = Number.isInteger(qty) ? qty : qty.toFixed(1);
+          parts.push(`${sku}:${rounded}`);
+        }
+      });
+      return parts.join("|");
+    }
+
+    function formatCurrency(value){
+      return new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(value);
+    }
+
+    function currentSuburb(){
+      if(!newCustomerPanel.classList.contains("hidden")){
+        return (newSuburbInput.value || "").trim();
+      }
+      const opt = customerSelect.selectedOptions[0];
+      if(opt && opt.dataset.suburb){
+        return opt.dataset.suburb;
+      }
+      return "";
+    }
+
+    function syncCustomerSnapshot(){
+      if(!newCustomerPanel.classList.contains("hidden")){
+        const pieces = [
+          nameInput.value || "New customer",
+          (addressInput.value || "") + (newSuburbInput.value ? ", " + newSuburbInput.value : ""),
+          phoneInput.value || ""
+        ].filter(Boolean);
+        customerSnapshot.textContent = pieces.length ? pieces.join(" &middot; ") : "Enter the new customer details.";
+        return;
+      }
+      const selected = customerSelect.value;
+      if(selected && customerMap.has(selected)){
+        const customer = customerMap.get(selected);
+        const addressParts = [customer.street, customer.suburb, customer.postcode].filter(Boolean);
+        customerSnapshot.innerHTML = `
+          <div><strong>${customer.name}</strong></div>
+          <div>${addressParts.join(", ")}</div>
+          <div>${customer.phone || ""}</div>
+        `;
+      } else {
+        customerSnapshot.textContent = "Select a customer to view address and delivery zone.";
+      }
+    }
+
+    function syncCustomerSuburb(){
+      customerSuburbField.value = currentSuburb();
+    }
+
+    function renderSummary(){
+      summaryBody.innerHTML = "";
+      let subtotal = 0;
+      STATE.forEach((qty, sku) => {
+        if(qty <= 0 || !menuMap.has(sku)){
+          STATE.delete(sku);
+          return;
+        }
+        const menuItem = menuMap.get(sku);
+        const unit = parseFloat(menuItem.price_dollars || menuItem.price || 0);
+        const lineTotal = unit * qty;
+        subtotal += lineTotal;
+        const row = document.createElement("tr");
+        row.dataset.sku = sku;
+        row.innerHTML = `
+          <td>
+            <div><strong>${menuItem.name}</strong></div>
+            <div class="qty-note">${sku}</div>
+          </td>
+          <td>
+            <div class="qty-control">
+              <button type="button" class="qty-btn" data-action="dec">-</button>
+              <span class="qty-value">${Number.isInteger(qty) ? qty : qty.toFixed(1)}</span>
+              <button type="button" class="qty-btn" data-action="inc">+</button>
+            </div>
+          </td>
+          <td>${formatCurrency(unit)}</td>
+          <td>${formatCurrency(lineTotal)}</td>
+        `;
+        summaryBody.appendChild(row);
+      });
+      const hasItems = STATE.size > 0;
+      summaryEmpty.classList.toggle("hidden", hasItems);
+      summaryTable.classList.toggle("hidden", !hasItems);
+      subtotalEl.textContent = formatCurrency(subtotal);
+      const delivery = currentSuburb() ? 3.5 : 0;
+      deliveryEl.textContent = formatCurrency(delivery);
+      grandEl.textContent = formatCurrency(subtotal + delivery);
+      itemsField.value = tokensFromState();
+      updateActivePills();
+    }
+
+    function updateActivePills(){
+      menuPills.querySelectorAll(".pill").forEach(pill => {
+        const sku = pill.dataset.sku;
+        pill.classList.toggle("is-active", STATE.has(sku));
+      });
+    }
+
+    function setModeNewCustomer(active){
+      newCustomerPanel.classList.toggle("hidden", !active);
+      if(active){
+        customerSelect.value = "";
+      }
+      toggleNewBtn.querySelector("[data-toggle-text]").textContent = active ? "Use Existing Customer" : "Add New Customer";
+      customerSelect.disabled = active;
+      syncCustomerSnapshot();
+      syncCustomerSuburb();
+      renderSummary();
+    }
+
+    function changeQuantity(sku, delta, removeAll){
+      if(!menuMap.has(sku)) return;
+      const current = STATE.get(sku) || 0;
+      let next = removeAll ? 0 : current + delta;
+      if(next <= 0){
+        STATE.delete(sku);
+      } else {
+        STATE.set(sku, next);
+      }
+      renderSummary();
+    }
+
+    function handlePillClick(event){
+      const pill = event.currentTarget;
+      const sku = pill.dataset.sku;
+      const increment = event.shiftKey ? 5 : 1;
+      changeQuantity(sku, increment, false);
+    }
+
+    customerSelect.addEventListener("change", () => {
+      syncCustomerSnapshot();
+      syncCustomerSuburb();
+      renderSummary();
+    });
+
+    [nameInput, phoneInput, addressInput, newSuburbInput].forEach(el => {
+      el && el.addEventListener("input", () => {
+        syncCustomerSnapshot();
+        syncCustomerSuburb();
+        renderSummary();
+      });
+    });
+
+    toggleNewBtn.addEventListener("click", () => {
+      const active = newCustomerPanel.classList.contains("hidden");
+      setModeNewCustomer(active);
+    });
+
+    menuPills.querySelectorAll(".pill").forEach(pill => {
+      pill.addEventListener("click", handlePillClick);
+    });
+
+    itemsField.addEventListener("input", () => {
+      STATE.clear();
+      parseTokens(itemsField.value).forEach((qty, sku) => STATE.set(sku, qty));
+      renderSummary();
+    });
+
+    summaryBody.addEventListener("click", (event) => {
+      const btn = event.target.closest(".qty-btn");
+      if(!btn) return;
+      const row = event.target.closest("tr");
+      if(!row) return;
+      const sku = row.dataset.sku;
+      if(btn.dataset.action === "inc"){
+        changeQuantity(sku, 1, false);
+      } else if(btn.dataset.action === "dec"){
+        changeQuantity(sku, event.altKey ? 0 : -1, event.altKey);
+      }
+    });
+
+    clearOrderBtn.addEventListener("click", () => {
+      STATE.clear();
+      itemsField.value = "";
+      renderSummary();
+    });
+
+    clearManualBtn.addEventListener("click", () => {
+      itemsField.value = "";
+      STATE.clear();
+      renderSummary();
+    });
+
+    parseTokens(itemsField.value).forEach((qty, sku) => STATE.set(sku, qty));
+    syncCustomerSnapshot();
+    syncCustomerSuburb();
+    renderSummary();
+  })();
+</script>
+{% endblock %}

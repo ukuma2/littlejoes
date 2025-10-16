@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>New Customer</h1>
+<p class="page-lead">Add a contact so you can reuse it during order entry.</p>
+
+<form method="post" class="card form-card" style="max-width:480px;">
+  <div class="field">
+    <label for="name">Name</label>
+    <input id="name" name="name" required>
+  </div>
+  <div class="field">
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone">
+  </div>
+  <div class="field">
+    <label for="address">Address</label>
+    <input id="address" name="address">
+  </div>
+  <div class="field">
+    <label for="suburb">Suburb</label>
+    <input id="suburb" name="suburb">
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="{{ url_for('order_new') }}">Back to Order</a>
+    <button class="btn primary" type="submit">Create</button>
+  </div>
+</form>
+{% endblock %}
